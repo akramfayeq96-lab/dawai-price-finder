@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#147d59">
+  <title>دوائي | مقارنة أسعار الأدوية</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17352b;background:#f4f8f6}
+    *{box-sizing:border-box}body{margin:0;padding:18px;max-width:760px;margin:auto}
+    header{background:#147d59;color:white;padding:20px;border-radius:18px}
+    h1{margin:0 0 6px;font-size:25px}header p{margin:0;opacity:.9}
+    section{background:white;margin-top:16px;padding:16px;border-radius:16px;border:1px solid #dce9e2}
+    h2{font-size:18px;margin:0 0 12px}
+    button,.pick{background:#147d59;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px;display:inline-block}
+    input{max-width:100%;margin:8px 0}
+    .muted{color:#64776e;font-size:14px;line-height:1.7}
+    .file{padding:12px;border:1px solid #e1e9e5;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+    .tag{display:inline-block;background:#e5f4ed;color:#126344;border-radius:20px;padding:3px 9px;font-size:12px}
+    #status{white-space:pre-wrap;line-height:1.7}
+  </style>
+</head>
+<body>
+<header><h1>دوائي</h1><p>مساعد استيراد عروض وأسعار موردي الأدوية</p></header>
+<section>
+  <h2>استيراد عروض الأسعار</h2>
+  <p class="muted">يمكنك مشاركة نص أو صورة أو PDF أو Excel من واتساب إلى «دوائي». ويمكنك أيضاً اختيار الملفات من هاتفك هنا.</p>
+  <label class="pick" for="files">اختيار ملفات من الهاتف</label>
+  <input id="files" type="file" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" hidden>
+  <div id="status" class="muted">لم يتم استيراد ملفات بعد.</div>
+</section>
+<section>
+  <h2>الملفات المستلمة</h2>
+  <div id="inbox"><p class="muted">ستظهر الملفات التي تشاركها إلى دوائي هنا.</p></div>
+  <button id="clear" type="button">مسح الملفات المعروضة</button>
+</section>
+<section>
+  <h2>ملاحظة مهمة</h2>
+  <p class="muted">هذه نسخة استقبال وتجربة أولية. استقبال الملفات من قائمة المشاركة يحتاج تثبيت التطبيق على الهاتف. استخراج أسماء الأدوية والأسعار من الصور وPDF وExcel ومعرفة المورد ستُضاف وتُختبر في المرحلة التالية؛ راجع البيانات قبل اعتماد أي سعر.</p>
+</section>
+<script>
+const inbox=document.getElementById('inbox'), statusBox=document.getElementById('status');
+function showFiles(files){
+  if(!files.length){inbox.innerHTML='<p class="muted">لا توجد ملفات.</p>';return;}
+  inbox.innerHTML='';
+  files.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='file';
+    d.innerHTML='<strong></strong><br><span class="tag"></span><p class="muted"></p>';
+    d.querySelector('strong').textContent=f.name||'رسالة نصية';
+    d.querySelector('.tag').textContent=f.type||'نص';
+    d.querySelector('p').textContent=f.text||((f.size||0)+' بايت — تم الاستلام، وسيُضاف التحليل في المرحلة التالية.');
+    inbox.appendChild(d);
+  });
+}
+async function readInbox(){
+  const db=await new Promise((resolve,reject)=>{
+    const r=indexedDB.open('dawai-share-inbox',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});
+    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  });
+  const tx=db.transaction('items','readonly'), req=tx.objectStore('items').getAll();
+  const items=await new Promise((res,rej)=>{req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
+  showFiles(items.map(x=>({name:x.name,type:x.type,size:x.size,text:x.text||''})));
+  return items;
+}
+document.getElementById('files').addEventListener('change',e=>{
+  const fs=[...e.target.files];showFiles(fs.map(f=>({name:f.name,type:f.type,size:f.size,text:f.type.startsWith('text/')?'ملف نصي جاهز للمراجعة.':''})));
+  statusBox.textContent='تم اختيار '+fs.length+' ملف/ملفات. سيتم تفعيل تحليل المحتوى في المرحلة التالية.';
+});
+document.getElementById('clear').addEventListener('click',async()=>{
+  const r=indexedDB.open('dawai-share-inbox',1);
+  r.onsuccess=()=>{const db=r.result;db.transaction('items','readwrite').objectStore('items').clear();inbox.innerHTML='<p class="muted">تم مسح قائمة الملفات المستلمة من هذا الجهاز.</p>';};
+});
+readInbox().then(items=>{
+  const params=new URLSearchParams(location.search);
+  if(params.has('shared')) statusBox.textContent='وصلت مشاركة جديدة إلى دوائي. راجع الملفات أدناه.';
+  if(items.length) statusBox.textContent='تم العثور على '+items.length+' عنصر/عناصر مستلمة سابقاً.';
+}).catch(()=>{});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
