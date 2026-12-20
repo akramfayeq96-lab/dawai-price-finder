@@ -1,83 +1,27 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#147d59">
-  <title>دوائي | مقارنة أسعار الأدوية</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17352b;background:#f4f8f6}
-    *{box-sizing:border-box}body{margin:0;padding:18px;max-width:760px;margin:auto}
-    header{background:#147d59;color:white;padding:20px;border-radius:18px}
-    h1{margin:0 0 6px;font-size:25px}header p{margin:0;opacity:.9}
-    section{background:white;margin-top:16px;padding:16px;border-radius:16px;border:1px solid #dce9e2}
-    h2{font-size:18px;margin:0 0 12px}
-    button,.pick{background:#147d59;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px;display:inline-block}
-    input{max-width:100%;margin:8px 0}
-    .muted{color:#64776e;font-size:14px;line-height:1.7}
-    .file{padding:12px;border:1px solid #e1e9e5;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
-    .tag{display:inline-block;background:#e5f4ed;color:#126344;border-radius:20px;padding:3px 9px;font-size:12px}
-    #status{white-space:pre-wrap;line-height:1.7}
-  </style>
-</head>
-<body>
-<header><h1>دوائي</h1><p>مساعد استيراد عروض وأسعار موردي الأدوية</p></header>
-<section>
-  <h2>استيراد عروض الأسعار</h2>
-  <p class="muted">يمكنك مشاركة نص أو صورة أو PDF أو Excel من واتساب إلى «دوائي». ويمكنك أيضاً اختيار الملفات من هاتفك هنا.</p>
-  <label class="pick" for="files">اختيار ملفات من الهاتف</label>
-  <input id="files" type="file" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" hidden>
-  <div id="status" class="muted">لم يتم استيراد ملفات بعد.</div>
-</section>
-<section>
-  <h2>الملفات المستلمة</h2>
-  <div id="inbox"><p class="muted">ستظهر الملفات التي تشاركها إلى دوائي هنا.</p></div>
-  <button id="clear" type="button">مسح الملفات المعروضة</button>
-</section>
-<section>
-  <h2>ملاحظة مهمة</h2>
-  <p class="muted">هذه نسخة استقبال وتجربة أولية. استقبال الملفات من قائمة المشاركة يحتاج تثبيت التطبيق على الهاتف. استخراج أسماء الأدوية والأسعار من الصور وPDF وExcel ومعرفة المورد ستُضاف وتُختبر في المرحلة التالية؛ راجع البيانات قبل اعتماد أي سعر.</p>
-</section>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#147d59"><link rel="manifest" href="./manifest.webmanifest"><title>دوائي</title><style>
+body{font-family:system-ui;margin:auto;padding:14px;max-width:800px;background:#f3f8f5;color:#17352b}header,section{padding:18px;margin:12px 0;background:white;border:1px solid #dce9e2;border-radius:16px}header{background:#147d59;color:white}h1{margin:0}button,.pick{display:inline-block;padding:12px 16px;background:#147d59;color:white;border:0;border-radius:10px;margin:6px 0;font:inherit}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cadbd2;border-radius:9px;margin:5px 0}.muted{color:#65786f;line-height:1.7;font-size:14px}.item{padding:12px;border:1px solid #dce9e2;border-radius:12px;margin:9px 0}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.result{background:#f4faf6;padding:12px;border-radius:12px;margin:10px 0}progress{width:100%}</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head><body>
+<header><h1>دوائي</h1><p>استخراج عروض وأسعار موردي الأدوية</p></header>
+<section><h2>1. المورد</h2><input id="supplier" value="مسك" placeholder="اسم الشركة أو المورد"></section>
+<section><h2>2. استيراد وتحليل</h2><p class="muted">شارك من واتساب صوراً أو رسائل أو PDF أو Excel إلى دوائي، أو اختر عدة ملفات هنا. تحليل الصور وPDF المصور يحتاج اتصالاً بالإنترنت.</p><label class="pick" for="picker">اختيار ملفات</label><input id="picker" type="file" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" hidden><div class="row"><button id="analyze">تحليل كل المحتوى</button><button id="refresh">تحديث الملفات</button></div><p id="status" class="muted">جاهز.</p><progress id="progress" max="100" value="0" hidden></progress><div id="inbox"></div></section>
+<section><h2>3. النتائج للمراجعة</h2><p class="muted">صحح الاسم والسعر والتركيز قبل الحفظ؛ القراءة الآلية قد تخطئ.</p><div id="results">لا توجد نتائج بعد.</div><button id="save">حفظ العروض</button></section>
+<section><h2>4. العروض المحفوظة</h2><div id="saved"></div><button id="export">تصدير نسخة JSON</button><p class="muted">الملفات تحفظ محلياً. OCR ومحركات PDF/Excel تُحمّل من الإنترنت. لا تعتمد سعراً قبل مطابقته مع المصدر.</p></section>
 <script>
-const inbox=document.getElementById('inbox'), statusBox=document.getElementById('status');
-function showFiles(files){
-  if(!files.length){inbox.innerHTML='<p class="muted">لا توجد ملفات.</p>';return;}
-  inbox.innerHTML='';
-  files.forEach((f,i)=>{
-    const d=document.createElement('div');d.className='file';
-    d.innerHTML='<strong></strong><br><span class="tag"></span><p class="muted"></p>';
-    d.querySelector('strong').textContent=f.name||'رسالة نصية';
-    d.querySelector('.tag').textContent=f.type||'نص';
-    d.querySelector('p').textContent=f.text||((f.size||0)+' بايت — تم الاستلام، وسيُضاف التحليل في المرحلة التالية.');
-    inbox.appendChild(d);
-  });
-}
-async function readInbox(){
-  const db=await new Promise((resolve,reject)=>{
-    const r=indexedDB.open('dawai-share-inbox',1);
-    r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});
-    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
-  });
-  const tx=db.transaction('items','readonly'), req=tx.objectStore('items').getAll();
-  const items=await new Promise((res,rej)=>{req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
-  showFiles(items.map(x=>({name:x.name,type:x.type,size:x.size,text:x.text||''})));
-  return items;
-}
-document.getElementById('files').addEventListener('change',e=>{
-  const fs=[...e.target.files];showFiles(fs.map(f=>({name:f.name,type:f.type,size:f.size,text:f.type.startsWith('text/')?'ملف نصي جاهز للمراجعة.':''})));
-  statusBox.textContent='تم اختيار '+fs.length+' ملف/ملفات. سيتم تفعيل تحليل المحتوى في المرحلة التالية.';
-});
-document.getElementById('clear').addEventListener('click',async()=>{
-  const r=indexedDB.open('dawai-share-inbox',1);
-  r.onsuccess=()=>{const db=r.result;db.transaction('items','readwrite').objectStore('items').clear();inbox.innerHTML='<p class="muted">تم مسح قائمة الملفات المستلمة من هذا الجهاز.</p>';};
-});
-readInbox().then(items=>{
-  const params=new URLSearchParams(location.search);
-  if(params.has('shared')) statusBox.textContent='وصلت مشاركة جديدة إلى دوائي. راجع الملفات أدناه.';
-  if(items.length) statusBox.textContent='تم العثور على '+items.length+' عنصر/عناصر مستلمة سابقاً.';
-}).catch(()=>{});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script>
-</body></html>
+const $=x=>document.getElementById(x), DB='dawai-share-inbox';let items=[],records=[];
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function allItems(){let d=await openDB();return new Promise((ok,no)=>{let r=d.transaction('items').objectStore('items').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function showItems(){ $('inbox').innerHTML='';if(!items.length){$('inbox').textContent='لا توجد ملفات مستلمة.';return}items.forEach(x=>{let d=document.createElement('div');d.className='item';let b=document.createElement('b');b.textContent=x.name||'رسالة';let p=document.createElement('p');p.className='muted';p.textContent=(x.type||'نص')+' · '+(x.size||0)+' بايت';d.append(b,p);if(x.text){let t=document.createElement('p');t.textContent=x.text;d.append(t)}$('inbox').append(d)})}
+async function refresh(){items=await allItems();showItems();$('status').textContent='تم العثور على '+items.length+' عنصر.'}
+$('refresh').onclick=refresh;
+$('picker').onchange=e=>{items=[...e.target.files].map((f,i)=>({id:'local'+i,name:f.name,type:f.type,size:f.size,blob:f}));showItems();$('status').textContent='تم اختيار '+items.length+' ملف.'};
+function medFields(t){let lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);let name=lines.filter(x=>/[A-Za-z]{3,}/.test(x)&&x.length<100&&!/company|whatsapp|https?:/i.test(x)).sort((a,b)=>b.length-a.length)[0]||'';let strength=(t.match(/\b\d+(?:\.\d+)?\s?(?:mg|mcg|g|ml|%|iu)\b/i)||[])[0]||'';let pack=(t.match(/\b\d+\s?(?:tablets?|capsules?|tabs?|ml|sachets?)\b/i)||[])[0]||'';let prices=[...t.matchAll(/(?:السعر|price)\s*[:：-]?\s*(\d+(?:[.,]\d{1,3})?)|(\d+(?:[.,]\d{1,3})?)\s*(?:شيكل|₪|ILS|NIS)/ig)].map(m=>m[1]||m[2]);return{name:name.replace(/[^A-Za-z0-9 +().\-]/g,' ').trim(),strength,pack,price:prices.at(-1)||'',currency:/شيكل|₪|ILS|NIS/i.test(t)?'شيكل':'غير محدد'}}
+async function worker(){if(!window.Tesseract)throw Error('تعذر تحميل OCR؛ تحقق من الإنترنت.');return Tesseract.createWorker('eng+ara',1)}
+async function readPDF(f,w){if(!window.pdfjsLib)throw Error('تعذر تحميل قارئ PDF.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out='';for(let n=1;n<=pdf.numPages;n++){ $('status').textContent='قراءة صفحة PDF '+n+'/'+pdf.numPages;let pg=await pdf.getPage(n),c=await pg.getTextContent(),txt=c.items.map(i=>i.str).join(' ');if(txt.trim().length<12){let vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:ctx,viewport:vp}).promise;let blob=await new Promise(r=>cv.toBlob(r,'image/png'));txt+=(await w.recognize(blob)).data.text}out+='\n'+txt}return out}
+async function excelText(f){if(!window.XLSX)throw Error('تعذر تحميل قارئ Excel.');let wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n')}
+function addRecord(text,source){let x={...medFields(text),supplier:$('supplier').value.trim()||'غير محدد',source};records.push(x);let i=records.length-1,d=document.createElement('div');d.className='result';[['name','اسم الدواء'],['strength','التركيز'],['pack','العبوة'],['price','السعر'],['currency','العملة']].forEach(([k,label])=>{let l=document.createElement('label');l.textContent=label;let inp=document.createElement('input');inp.value=x[k]||'';inp.oninput=()=>records[i][k]=inp.value;d.append(l,inp)});let note=document.createElement('small');note.textContent='المورد: '+x.supplier+' | المصدر: '+source;d.append(note);$('results').append(d)}
+$('analyze').onclick=async()=>{if(!items.length){$('status').textContent='شارك ملفات من واتساب أو اختر ملفات أولاً.';return}records=[];$('results').innerHTML='';$('progress').hidden=false;let w=null;try{for(let i=0;i<items.length;i++){let x=items[i],f=x.blob?new File([x.blob],x.name||'shared',{type:x.type||x.blob.type}):null,t=x.text||'';if(f){let n=f.name.toLowerCase(),ty=f.type;if(ty.startsWith('image/')){w=w||await worker();t=(await w.recognize(f)).data.text}else if(ty==='application/pdf'||n.endsWith('.pdf')){w=w||await worker();t=await readPDF(f,w)}else if(/\.(xlsx|xls|csv)$/.test(n)||/spreadsheet|excel|csv/.test(ty)){t=await excelText(f)}else if(ty.startsWith('text/')||n.endsWith('.txt'))t=await f.text()}if(t.trim())addRecord(t,x.name||'رسالة واتساب');$('progress').value=(i+1)/items.length*100} $('status').textContent='انتهى التحليل. راجع الحقول وصححها.';if(!records.length)$('results').textContent='لم يتم استخراج نص قابل للقراءة.'}catch(e){$('status').textContent='حدث خطأ: '+e.message}finally{if(w)await w.terminate();$('progress').hidden=true}};
+$('save').onclick=()=>{let a=JSON.parse(localStorage.getItem('dawai-offers')||'[]');let valid=records.filter(x=>x.name||x.price);localStorage.setItem('dawai-offers',JSON.stringify(a.concat(valid)));renderSaved();$('status').textContent='تم حفظ '+valid.length+' عرض.'};
+function renderSaved(){let a=JSON.parse(localStorage.getItem('dawai-offers')||'[]');$('saved').innerHTML='';a.slice().reverse().forEach(x=>{let d=document.createElement('div');d.className='item';d.textContent=[x.name,x.strength,x.pack,'السعر '+(x.price||'غير محدد')+' '+x.currency,'المورد '+x.supplier].filter(Boolean).join(' · ');$('saved').append(d)});if(!a.length)$('saved').textContent='لا توجد عروض محفوظة.'}
+$('export').onclick=()=>{let b=new Blob([localStorage.getItem('dawai-offers')||'[]'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dawai-backup.json';a.click();URL.revokeObjectURL(a.href)};
+refresh();renderSaved();if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
